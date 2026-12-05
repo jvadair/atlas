@@ -1,7 +1,10 @@
 import argparse
 import os
 
+from pyntree import Node
+
 from config import config
+from scheduling import scheduler
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--cli', action='store_true', help='Enable CLI mode with character-by-character printing')
@@ -16,6 +19,18 @@ import traceback
 import music
 from intents._errors import IntentError
 from voice import listen, say
+
+
+def run_routine(name, actions: list[str]):
+    for text in actions:
+        try:
+            if config.intents.model() == "sentence_transformers":
+                intent, confidence, results = classify(text)
+                intent(text)
+            elif config.intents.model() == "llm":
+                classify(text)
+        except Exception as e:
+            print(f"Error running {name}: {e}")
 
 
 def flow(_detection=None, _stream=None):
@@ -77,28 +92,36 @@ def flow(_detection=None, _stream=None):
 
 
 if __name__ == "__main__":
-    print("Atlas is ready...")
-    if args.cli:
-        while True:
-            flow()
-    else:
-        if config.wakeword.model() == "lwake":
+    try:
+        print("Atlas is ready...")
+        routines = Node("routines.yml")
+        if routines.routines() is not None:
+            for routine in routines.routines():
+                name = routine.get("name")
+                scheduler.add_job(lambda: run_routine(name, routine.get("do")), name=name, **routine.get("when"))
+        if args.cli:
+            while True:
+                flow()
+        else:
             if config.wakeword.model() == "lwake":
-                import lwake
-                lwake.listen(config.wakeword.model_location(), threshold=0.06, slide_size=0.1, method="embedding",
-                             callback=flow,
-                             buffer_size=0.8)
-        elif config.wakeword.model() == "livekit":
-            import asyncio
-            from livekit.wakeword import WakeWordModel, WakeWordListener
+                if config.wakeword.model() == "lwake":
+                    import lwake
+                    lwake.listen(config.wakeword.model_location(), threshold=0.06, slide_size=0.1, method="embedding",
+                                 callback=flow,
+                                 buffer_size=0.8)
+            elif config.wakeword.model() == "livekit":
+                import asyncio
+                from livekit.wakeword import WakeWordModel, WakeWordListener
 
-            model = WakeWordModel(models=[config.wakeword.model_location()])
+                model = WakeWordModel(models=[config.wakeword.model_location()])
 
-            async def listen_loop():
-                print("Listening for wake word...")
-                while True:
-                    async with WakeWordListener(model, threshold=0.85, debounce=2.0) as listener:
-                        detection = await listener.wait_for_detection()
-                    flow(detection, None)
+                async def listen_loop():
+                    print("Listening for wake word...")
+                    while True:
+                        async with WakeWordListener(model, threshold=0.85, debounce=2.0) as listener:
+                            detection = await listener.wait_for_detection()
+                        flow(detection, None)
 
-            asyncio.run(listen_loop())
+                asyncio.run(listen_loop())
+    finally:
+        scheduler.shutdown()

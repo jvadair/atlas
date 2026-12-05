@@ -1,4 +1,7 @@
 from llm import generate_intent
+from voice import say
+
+# TODO: Ensure this does not break the v2 pipeline
 
 EXAMPLES = [
     "i want you to be able to solve math",
@@ -8,4 +11,5 @@ EXAMPLES = [
 
 
 def run(prompt: str):
-    generate_intent(prompt)
+    title = generate_intent(prompt)
+    say(f"Alright, I made a new action called {title.replace('_', ' ')}")

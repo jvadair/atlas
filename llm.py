@@ -277,6 +277,8 @@ def generate_intent(prompt: str) -> RunHeader:
                                   .replace("CLI_ARGS", parameters_no_types_string)
                                   )
 
+        return title
+
     except (RuntimeError, ValueError) as exc:
         # raise IntentError("Sorry, but I wasn't able to create the new functionality you requested. Try being more explicit or make a simpler request.")
         raise exc

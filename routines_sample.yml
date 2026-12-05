@@ -1,0 +1,8 @@
+routines:
+  - name: Goodnight
+    when:
+      trigger: cron
+      hour: 8
+      minute: 00
+    do:
+      - Play "amish paradise"

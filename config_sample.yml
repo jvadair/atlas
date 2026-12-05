@@ -1,0 +1,45 @@
+name: James
+speech_recognition:
+  model: "base.en"  # The Faster-Whisper model size to use (see hugging face for more options).
+  allow_downloads: true  # Set to true to allow downloading of models other than the default. Disable when done.
+  device: "auto"  # cpu, gpu, or auto. Default = "auto".
+  cpu_threads: 8
+  num_workers: 8
+wakeword:
+  model: "livekit"  # Either livekit or lwake
+  model_location: "atlas.onnx"  # A .onnx for livekit, or a directory of appropriate .wav clips for lwake
+tts:
+  model: "en_GB-alan-medium"
+llm:
+  model: "gemma4:e2b"
+intents:
+  model: "llm"  # llm or sentence_transformers. Use sentence_transformers for devices without a GPU.
+sentence_transformers:
+  min_confidence: 0.45
+  min_margin: 0.12
+kodi:
+  host: "127.0.0.1"
+  username: "example"
+  password: "password"
+  port: 8080
+
+device_specific_intents:
+  desktop:
+    - lock
+
+
+
+weather:
+  location: "Atlanta"  # Location to get weather for. Set to false for automatic location
+music:  # Subsonic server details
+  server: "https://your.server/subsonic"
+  username: "username"
+  password: "password"
+  port: 443  # Default = 443, use 80 for HTTP instead of HTTPS.
+calendar:
+  server: https://my.nextcloud.com/remote.php/dav
+  username: username
+  password: use-an-app-token-please
+  timezone: America/New_York
+alarm:
+  default: "cyclotron"
